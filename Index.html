@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jewelry & Consumer Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f5; --surface: #ffffff; --text: #1c1917; --muted: #6b645c;
+      --border: #e5dfd7; --accent: #292524; --accent-soft: #f3efe9; --error: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    .progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: var(--border); z-index: 100; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+    .container { max-width: 680px; margin: 0 auto; padding: 48px 18px 96px; }
+    .lang-switch { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 24px; }
+    .lang-switch button { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+    .lang-switch button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 32px; }
+    .eyebrow { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 500; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 600; line-height: 1.15; margin-bottom: 12px; }
+    .subtitle { font-size: 1.02rem; color: var(--muted); margin-bottom: 20px; }
+    .intro-box { background: var(--surface); border: 1px solid var(--border); padding: 18px 20px; border-radius: 10px; font-size: 0.94rem; }
+    .intro-meta { display: inline-block; margin-top: 10px; font-size: 0.82rem; font-weight: 500; color: var(--muted); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+    .section-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 600; margin: 44px 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 18px; margin-bottom: 18px; transition: border-color 0.2s ease; }
+    .question-card.has-error { border-color: var(--error); }
+    .q-header { margin-bottom: 14px; }
+    .q-title { font-weight: 500; font-size: 1rem; display: block; }
+    .q-hint { font-size: 0.84rem; color: var(--muted); margin-top: 3px; display: block; }
+    .options-grid { display: grid; gap: 10px; }
+    .option-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.94rem; user-select: none; transition: background 0.15s ease, border-color 0.15s ease; }
+    .option-item:hover { background: var(--accent-soft); }
+    .option-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+    .option-item input { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+    .option-item.disabled { opacity: 0.45; pointer-events: none; }
+    input[type="text"], input[type="number"], textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 1rem; background: var(--bg); color: var(--text); }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    textarea { min-height: 100px; resize: vertical; }
+    .other-input { margin-top: 10px; display: none; }
+    .other-input.show { display: block; }
+    .money-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .money-row .option-item { padding: 8px 12px; }
+    .money-row.disabled { opacity: 0.45; pointer-events: none; }
+    .error-msg { color: var(--error); font-size: 0.84rem; margin-top: 10px; display: none; }
+    .question-card.has-error .error-msg { display: block; }
+    .submit-area { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+    button[type="submit"] { background: var(--accent); color: #fff; border: none; padding: 16px 28px; font: inherit; font-size: 1rem; font-weight: 500; border-radius: 10px; cursor: pointer; }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+    .privacy { font-size: 0.8rem; color: var(--muted); }
+    #statusBanner { display: none; padding: 14px 18px; border-radius: 8px; font-size: 0.92rem; background: #fef2f2; color: var(--error); border: 1px solid #fecaca; }
+    #thankYouScreen { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 44px 24px; text-align: center; }
+    #thankYouScreen h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.1rem; margin-bottom: 12px; }
+    #thankYouScreen p { color: var(--muted); max-width: 460px; margin: 0 auto 24px; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 0.9rem; }
+    .btn-secondary:hover { background: var(--accent-soft); }
+    .botcheck { display: none; }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="container">
+    <div class="lang-switch" id="langSwitch">
+      <button type="button" data-lang="es">ES</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="fr">FR</button>
+    </div>
+    <div id="surveyWrap">
+      <header>
+        <div class="eyebrow" data-ui="eyebrow"></div>
+        <h1>Jewelry &amp; Consumer Research</h1>
+        <p class="subtitle" data-ui="subtitle"></p>
+        <div class="intro-box">
+          <span data-ui="intro"></span><br>
+          <span class="intro-meta" data-ui="time"></span>
+        </div>
+      </header>
+      <form id="researchForm" novalidate>
+        <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off">
+        <div id="questions"></div>
+        <div class="submit-area">
+          <div id="statusBanner"></div>
+          <button type="submit" id="submitBtn" data-ui="submit"></button>
+          <p class="privacy" data-ui="privacy"></p>
+        </div>
+      </form>
+    </div>
+    <div id="thankYouScreen">
+      <h2 data-ui="thanksTitle"></h2>
+      <p data-ui="thanksText"></p>
+      <button type="button" class="btn-secondary" id="shareBtn" data-ui="share"></button>
+    </div>
+  </div>
+
+<script>
+const WEB3FORMS_KEY = "6b069fa0-89f6-4169-b615-38a72653cfc3";
+
+const UI = {
+  eyebrow: { es: "Estudio de mercado", en: "Market study", fr: "Étude de marché" },
+  subtitle: { es: "Cómo usamos, elegimos y compramos joyería", en: "How people wear, choose and buy jewelry", fr: "Comment on porte, choisit et achète des bijoux" },
+  intro: { es: "Es una investigación independiente y anónima. No hay respuestas correctas ni incorrectas. Tus respuestas solo se usarán para investigación de mercado.", en: "This is independent, anonymous research. There are no right or wrong answers. Your answers will only be used for market research.", fr: "Il s'agit d'une recherche indépendante et anonyme. Il n'y a pas de bonnes ou de mauvaises réponses. Vos réponses serviront uniquement à une étude de marché." },
+  time: { es: "Tiempo estimado: 3–5 minutos", en: "Estimated time: 3–5 minutes", fr: "Durée estimée : 3 à 5 minutes" },
+  sections: { es: ["Información general", "Hábitos de consumo", "Preferencias y decisión de compra", "Para terminar"], en: ["About you", "Habits", "Preferences and buying decisions", "To finish"], fr: ["À propos de vous", "Habitudes", "Préférences et décisions d'achat", "Pour terminer"] },
+  multi: { es: "Puedes elegir varias.", en: "You can pick several.", fr: "Vous pouvez en choisir plusieurs." },
+  optional: { es: "Opcional.", en: "Optional.", fr: "Facultatif." },
+  submit: { es: "Enviar respuestas", en: "Submit answers", fr: "Envoyer mes réponses" },
+  sending: { es: "Enviando…", en: "Sending…", fr: "Envoi…" },
+  privacy: { es: "No pedimos tu nombre. El contacto es opcional y solo se usará para invitarte a una entrevista; no se comparte con nadie.", en: "We don't ask for your name. Contact info is optional and will only be used to invite you to an interview; it is never shared.", fr: "Nous ne demandons pas votre nom. Les coordonnées sont facultatives et serviront uniquement à vous inviter à une entrevue; elles ne sont jamais partagées." },
+  errReq: { es: "Responde esta pregunta.", en: "Please answer this question.", fr: "Veuillez répondre à cette question." },
+  errMax: { es: "Elige entre 1 y 3 opciones.", en: "Pick between 1 and 3 options.", fr: "Choisissez entre 1 et 3 options." },
+  errOther: { es: "Escribe cuál.", en: "Please specify.", fr: "Veuillez préciser." },
+  errMoney: { es: "Escribe un monto y elige la moneda, o marca «No recuerdo».", en: "Enter an amount and pick a currency, or tick \"I don't remember\".", fr: "Indiquez un montant et une devise, ou cochez « Je ne me souviens pas »." },
+  banner: { es: "Faltan respuestas. Revisa las preguntas marcadas en rojo.", en: "Some answers are missing. Check the questions marked in red.", fr: "Il manque des réponses. Vérifiez les questions en rouge." },
+  sendFail: { es: "No se pudo enviar. Revisa tu conexión e inténtalo otra vez.", en: "Couldn't send. Check your connection and try again.", fr: "L'envoi a échoué. Vérifiez votre connexion et réessayez." },
+  thanksTitle: { es: "¡Gracias!", en: "Thank you!", fr: "Merci !" },
+  thanksText: { es: "Tus respuestas nos ayudan muchísimo. Si conoces a alguien a quien le gusten los accesorios, compártele la encuesta.", en: "Your answers help a lot. If you know someone who loves accessories, share the survey with them.", fr: "Vos réponses nous aident énormément. Si vous connaissez quelqu'un qui aime les accessoires, partagez-lui le sondage." },
+  share: { es: "Copiar link para compartir", en: "Copy link to share", fr: "Copier le lien à partager" },
+  copied: { es: "Link copiado", en: "Link copied", fr: "Lien copié" },
+  otherPh: { es: "¿Cuál?", en: "Which one?", fr: "Lequel ?" },
+  amountPh: { es: "Monto", en: "Amount", fr: "Montant" }
+};
+
+const OTHER = { es: "Otro", en: "Other", fr: "Autre" };
+
+const QUESTIONS = [
+  { id: "01_Edad", section: 0, type: "radio", req: true,
+    t: { es: "¿En qué rango de edad te encuentras?", en: "What is your age range?", fr: "Quelle est votre tranche d'âge ?" },
+    opts: [["Menos de 18 años", "Under 18", "Moins de 18 ans"], ["18–20 años", "18–20", "18 à 20 ans"], ["21–25 años", "21–25", "21 à 25 ans"], ["26–30 años", "26–30", "26 à 30 ans"], ["31–35 años", "31–35", "31 à 35 ans"], ["36–45 años", "36–45", "36 à 45 ans"], ["Más de 45 años", "Over 45", "Plus de 45 ans"], ["Prefiero no responder", "Prefer not to say", "Je préfère ne pas répondre"]] },
+  { id: "02_Pais", section: 0, type: "radio", req: true,
+    t: { es: "¿En qué país vives actualmente?", en: "Which country do you currently live in?", fr: "Dans quel pays habitez-vous actuellement ?" },
+    opts: [["México", "Mexico", "Mexique"], ["Canadá", "Canada", "Canada"], ["Estados Unidos", "United States", "États-Unis"], ["Otro", "Other", "Autre", { other: true }]] },
+  { id: "03_Ciudad", section: 0, type: "text", req: true,
+    t: { es: "¿En qué ciudad vives?", en: "Which city do you live in?", fr: "Dans quelle ville habitez-vous ?" },
+    ph: { es: "Ej. Montreal, Ciudad de México", en: "e.g. Montreal, Toronto", fr: "ex. Montréal, Québec" } },
+  { id: "04_Situacion", section: 0, type: "radio", req: true,
+    t: { es: "¿Cuál describe mejor tu situación actual?", en: "Which best describes your current situation?", fr: "Qu'est-ce qui décrit le mieux votre situation actuelle ?" },
+    opts: [["Estudiante", "Student", "Étudiant·e"], ["Trabajo de tiempo completo", "Full-time job", "Emploi à temps plein"], ["Trabajo de medio tiempo", "Part-time job", "Emploi à temps partiel"], ["Emprendedor/a o independiente", "Entrepreneur or freelancer", "Entrepreneur·e ou travailleur·se autonome"], ["Actualmente no trabajo", "Not working right now", "Sans emploi actuellement"], ["Otra", "Other", "Autre"]] },
+
+  { id: "05_Frecuencia_uso", section: 1, type: "radio", req: true,
+    t: { es: "¿Con qué frecuencia usas joyería o accesorios?", en: "How often do you wear jewelry or accessories?", fr: "À quelle fréquence portez-vous des bijoux ou des accessoires ?" },
+    opts: [["Todos los días", "Every day", "Tous les jours"], ["Varias veces por semana", "Several times a week", "Plusieurs fois par semaine"], ["Ocasionalmente", "Occasionally", "À l'occasion"], ["Solo en eventos especiales", "Only for special occasions", "Seulement pour les occasions spéciales"], ["Casi nunca", "Almost never", "Presque jamais"]] },
+  { id: "06_Tipo_accesorios", section: 1, type: "checkbox", req: true, shuffle: true,
+    t: { es: "¿Qué accesorios usas o compras con más frecuencia?", en: "Which accessories do you wear or buy most often?", fr: "Quels accessoires portez-vous ou achetez-vous le plus souvent ?" },
+    opts: [["Anillos", "Rings", "Bagues"], ["Collares", "Necklaces", "Colliers"], ["Pulseras", "Bracelets", "Bracelets"], ["Aretes", "Earrings", "Boucles d'oreilles"], ["Piercings", "Piercings", "Piercings"], ["Relojes", "Watches", "Montres"], ["Otros", "Other", "Autres", { fixed: true }], ["No suelo usar accesorios", "I don't usually wear accessories", "Je ne porte généralement pas d'accessoires", { fixed: true, exclusive: true }]] },
+  { id: "07_Ultima_compra", section: 1, type: "radio", req: true,
+    t: { es: "¿Cuándo compraste por última vez una joya para ti?", en: "When did you last buy a piece of jewelry for yourself?", fr: "Quand avez-vous acheté un bijou pour vous la dernière fois ?" },
+    opts: [["Durante el último mes", "In the last month", "Au cours du dernier mois"], ["Hace 1–3 meses", "1–3 months ago", "Il y a 1 à 3 mois"], ["Hace 4–6 meses", "4–6 months ago", "Il y a 4 à 6 mois"], ["Hace más de 6 meses", "More than 6 months ago", "Il y a plus de 6 mois"], ["Nunca o casi nunca", "Never or almost never", "Jamais ou presque jamais"]] },
+  { id: "08_Motivacion", section: 1, type: "checkbox", req: true, shuffle: true,
+    t: { es: "¿Qué suele motivarte a comprar una joya?", en: "What usually makes you buy a piece of jewelry?", fr: "Qu'est-ce qui vous pousse généralement à acheter un bijou ?" },
+    opts: [["Me gusta su diseño", "I like the design", "J'aime le design"], ["Representa mi personalidad o identidad", "It reflects my personality or identity", "Il reflète ma personnalité ou mon identité"], ["Tiene un significado sentimental", "It has sentimental meaning", "Il a une valeur sentimentale"], ["Me gusta el material", "I like the material", "J'aime le matériau"], ["Complementa mi ropa", "It goes with my outfit", "Il complète ma tenue"], ["Es un regalo", "It's a gift", "C'est un cadeau"], ["Es de una marca que admiro", "It's from a brand I admire", "Il vient d'une marque que j'admire"], ["Otro", "Other", "Autre", { fixed: true }]] },
+
+  { id: "09_Materiales", section: 2, type: "checkbox", req: true, shuffle: true,
+    t: { es: "¿Qué materiales te llaman más la atención?", en: "Which materials appeal to you most?", fr: "Quels matériaux vous attirent le plus ?" },
+    opts: [["Plata", "Silver", "Argent"], ["Oro", "Gold", "Or"], ["Acero inoxidable", "Stainless steel", "Acier inoxydable"], ["Piedras naturales", "Natural stones", "Pierres naturelles"], ["Perlas", "Pearls", "Perles"], ["Materiales reciclados", "Recycled materials", "Matériaux recyclés"], ["Otros", "Other", "Autres", { fixed: true }]] },
+  { id: "10_Lo_mas_importante", section: 2, type: "checkbox", req: true, max: 3, shuffle: true,
+    t: { es: "¿Qué es lo más importante al elegir una pieza?", en: "What matters most when choosing a piece?", fr: "Qu'est-ce qui compte le plus quand vous choisissez un bijou ?" },
+    hint: { es: "Elige hasta 3.", en: "Pick up to 3.", fr: "Choisissez jusqu'à 3 options." },
+    opts: [["Diseño y estética", "Design and look", "Design et esthétique"], ["Calidad y durabilidad", "Quality and durability", "Qualité et durabilité"], ["Precio", "Price", "Prix"], ["Comodidad", "Comfort", "Confort"], ["Materiales", "Materials", "Matériaux"], ["Historia y significado", "Story and meaning", "Histoire et signification"], ["Exclusividad", "Exclusivity", "Exclusivité"], ["Marca y reputación", "Brand and reputation", "Marque et réputation"], ["Fabricación artesanal", "Handmade", "Fabrication artisanale"]] },
+  { id: "11_Gasto", section: 2, type: "money", req: true,
+    t: { es: "¿Cuánto gastaste aproximadamente en tu última joya?", en: "About how much did you spend on your last piece of jewelry?", fr: "Combien avez-vous dépensé environ pour votre dernier bijou ?" },
+    hint: { es: "Escribe el monto y elige la moneda.", en: "Enter the amount and pick the currency.", fr: "Indiquez le montant et choisissez la devise." },
+    currencies: ["MXN", "CAD", "USD", "EUR"],
+    none: ["No recuerdo / no aplica", "I don't remember / doesn't apply", "Je ne me souviens pas / ne s'applique pas"] },
+  { id: "12_Donde_descubre_compra", section: 2, type: "checkbox", req: true, shuffle: true,
+    t: { es: "¿Dónde descubres o compras joyería normalmente?", en: "Where do you usually discover or buy jewelry?", fr: "Où découvrez-vous ou achetez-vous habituellement des bijoux ?" },
+    opts: [["Instagram", "Instagram", "Instagram"], ["TikTok", "TikTok", "TikTok"], ["Pinterest", "Pinterest", "Pinterest"], ["Tiendas físicas", "In-person stores", "Boutiques physiques"], ["Mercados y ferias de diseño", "Markets and design fairs", "Marchés et salons de créateurs"], ["Tiendas en línea", "Online stores", "Boutiques en ligne"], ["Recomendaciones de amigos", "Friends' recommendations", "Recommandations d'amis"], ["Otros", "Other", "Autres", { fixed: true }]] },
+  { id: "13_Que_falla", section: 2, type: "checkbox", req: true, shuffle: true,
+    t: { es: "Cuando buscas joyería y no encuentras algo que te guste, ¿qué suele fallar?", en: "When you look for jewelry and can't find something you like, what's usually wrong?", fr: "Quand vous cherchez un bijou sans trouver ce qui vous plaît, qu'est-ce qui cloche généralement ?" },
+    opts: [["Diseños muy comunes", "Designs are too common", "Designs trop communs"], ["Tamaño o proporción", "Size or proportions", "Taille ou proportions"], ["Mala calidad", "Poor quality", "Mauvaise qualité"], ["Precio muy alto", "Too expensive", "Trop cher"], ["Falta de personalidad", "Lack of personality", "Manque de personnalité"], ["No encuentro mi estilo", "I can't find my style", "Je ne trouve pas mon style"], ["Otro", "Other", "Autre", { fixed: true }], ["Siempre encuentro lo que busco", "I always find what I want", "Je trouve toujours ce que je cherche", { fixed: true, exclusive: true }]] },
+  { id: "14_Estilo", section: 2, type: "radio", req: true, shuffle: true,
+    t: { es: "¿Qué estilo se parece más al tuyo?", en: "Which style is closest to yours?", fr: "Quel style ressemble le plus au vôtre ?" },
+    opts: [["Minimalista: piezas finas y discretas", "Minimalist: fine, understated pieces", "Minimaliste : pièces fines et discrètes"], ["Oscuro o gótico: piezas con carácter y misterio", "Dark or gothic: pieces with character and mystery", "Sombre ou gothique : pièces avec du caractère et du mystère"], ["Bohemio o natural: piedras, texturas, artesanal", "Boho or natural: stones, textures, handmade", "Bohème ou naturel : pierres, textures, artisanal"], ["Lujo clásico: oro, perlas, elegancia", "Classic luxury: gold, pearls, elegance", "Luxe classique : or, perles, élégance"], ["Urbano: piezas grandes y llamativas", "Streetwear: bold statement pieces", "Urbain : pièces imposantes et voyantes"], ["Ninguno de estos", "None of these", "Aucun de ceux-ci", { fixed: true }]] },
+
+  { id: "15_Comentario_abierto", section: 3, type: "textarea", req: false,
+    t: { es: "¿Qué te gustaría encontrar en una joya que hoy te cuesta encontrar?", en: "What would you like to find in a piece of jewelry that's hard to find today?", fr: "Qu'aimeriez-vous trouver dans un bijou et qui est difficile à trouver aujourd'hui ?" } },
+  { id: "16_Contacto_entrevista", section: 3, type: "text", req: false,
+    t: { es: "¿Te gustaría platicar 10 minutos para una entrevista?", en: "Would you be up for a 10-minute interview?", fr: "Seriez-vous partant·e pour une entrevue de 10 minutes ?" },
+    hint: { es: "Opcional. Deja tu correo o Instagram; solo lo usaremos para invitarte y no lo compartiremos.", en: "Optional. Leave your email or Instagram; we'll only use it to invite you and won't share it.", fr: "Facultatif. Laissez votre courriel ou Instagram; nous l'utiliserons seulement pour vous inviter et ne le partagerons pas." },
+    ph: { es: "correo@ejemplo.com o @usuario", en: "email@example.com or @username", fr: "courriel@exemple.com ou @utilisateur" } }
+];
+
+const LANGS = ["es", "en", "fr"];
+let lang = "es";
+let startedAt = null;
+const textRefs = [];
+
+function pickLang() {
+  const p = new URLSearchParams(location.search).get("lang");
+  if (LANGS.includes(p)) return p;
+  const nav = (navigator.language || "es").slice(0, 2).toLowerCase();
+  return LANGS.includes(nav) ? nav : "es";
+}
+
+function optLabel(o) {
+  const i = LANGS.indexOf(lang);
+  return o[i] || o[0];
+}
+
+function shuffled(opts) {
+  const movable = opts.filter(o => !(o[3] && o[3].fixed));
+  const fixed = opts.filter(o => o[3] && o[3].fixed);
+  for (let i = movable.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [movable[i], movable[j]] = [movable[j], movable[i]];
+  }
+  return movable.concat(fixed);
+}
+
+function el(tag, cls, attrs) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (attrs) Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+  return e;
+}
+
+function bindText(node, getter) {
+  textRefs.push([node, getter]);
+}
+
+function buildOption(q, o, type, card) {
+  const label = el("label", "option-item");
+  const input = el("input", null, { type: type, name: q.id, value: o[0] });
+  if (o[3] && o[3].exclusive) input.dataset.exclusive = "1";
+  if (o[3] && o[3].other) input.dataset.other = "1";
+  const span = el("span");
+  bindText(span, () => optLabel(o));
+  label.append(input, span);
+  input.addEventListener("change", () => onOptionChange(q, card));
+  return label;
+}
+
+function buildQuestions() {
+  const wrap = document.getElementById("questions");
+  let currentSection = -1;
+  let n = 0;
+  QUESTIONS.forEach(q => {
+    n++;
+    if (q.section !== currentSection) {
+      currentSection = q.section;
+      const h = el("h2", "section-title");
+      const s = currentSection;
+      bindText(h, () => (s + 1) + ". " + UI.sections[lang][s]);
+      wrap.append(h);
+    }
+    const card = el("div", "question-card");
+    card.dataset.qid = q.id;
+    const head = el("div", "q-header");
+    const title = el("span", "q-title");
+    const num = n;
+    bindText(title, () => num + ". " + q.t[lang]);
+    head.append(title);
+    const hint = el("span", "q-hint");
+    bindText(hint, () => {
+      if (q.hint) return q.hint[lang];
+      if (q.type === "checkbox" && !q.max) return UI.multi[lang];
+      if (!q.req) return UI.optional[lang];
+      return "";
+    });
+    head.append(hint);
+    card.append(head);
+
+    if (q.type === "radio" || q.type === "checkbox") {
+      const grid = el("div", "options-grid");
+      const opts = q.shuffle ? shuffled(q.opts) : q.opts;
+      opts.forEach(o => grid.append(buildOption(q, o, q.type, card)));
+      card.append(grid);
+      if (q.opts.some(o => o[3] && o[3].other)) {
+        const other = el("input", "other-input", { type: "text", "data-other-for": q.id, maxlength: "60" });
+        bindText(other, () => UI.otherPh[lang]);
+        other.dataset.placeholderBind = "1";
+        other.addEventListener("input", updateProgress);
+        card.append(other);
+      }
+    } else if (q.type === "text") {
+      const input = el("input", null, { type: "text", name: q.id, maxlength: "120" });
+      if (q.ph) { bindText(input, () => q.ph[lang]); input.dataset.placeholderBind = "1"; }
+      input.addEventListener("input", () => { clearError(card); updateProgress(); });
+      card.append(input);
+    } else if (q.type === "textarea") {
+      const ta = el("textarea", null, { name: q.id, maxlength: "1000" });
+      card.append(ta);
+    } else if (q.type === "money") {
+      const amount = el("input", null, { type: "number", name: q.id + "_monto", min: "0", step: "1", inputmode: "decimal" });
+      bindText(amount, () => UI.amountPh[lang]);
+      amount.dataset.placeholderBind = "1";
+      const row = el("div", "money-row");
+      q.currencies.concat([OTHER]).forEach(c => {
+        const value = typeof c === "string" ? c : "Otra";
+        const label = el("label", "option-item");
+        const input = el("input", null, { type: "radio", name: q.id + "_moneda", value: value });
+        const span = el("span");
+        bindText(span, () => typeof c === "string" ? c : c[lang]);
+        label.append(input, span);
+        input.addEventListener("change", () => onOptionChange(q, card));
+        row.append(label);
+      });
+      const noneWrap = el("div", "options-grid");
+      noneWrap.style.marginTop = "12px";
+      const noneLabel = el("label", "option-item");
+      const noneInput = el("input", null, { type: "checkbox", name: q.id + "_none", value: q.none[0] });
+      const noneSpan = el("span");
+      bindText(noneSpan, () => optLabel(q.none));
+      noneLabel.append(noneInput, noneSpan);
+      noneWrap.append(noneLabel);
+      noneInput.addEventListener("change", () => {
+        const off = noneInput.checked;
+        amount.disabled = off;
+        row.classList.toggle("disabled", off);
+        noneLabel.classList.toggle("checked", off);
+        clearError(card);
+        updateProgress();
+      });
+      amount.addEventListener("input", () => { clearError(card); updateProgress(); });
+      card.append(amount, row, noneWrap);
+    }
+
+    const err = el("div", "error-msg");
+    card.append(err);
+    wrap.append(card);
+  });
+}
+
+function onOptionChange(q, card) {
+  startedAt = startedAt || Date.now();
+  const inputs = [...card.querySelectorAll(".options-grid input, .money-row input")];
+  if (q.type === "checkbox") {
+    const exclusive = inputs.find(i => i.dataset.exclusive);
+    if (exclusive && exclusive.checked) {
+      inputs.forEach(i => { if (i !== exclusive) { i.checked = false; i.closest(".option-item").classList.add("disabled"); } });
+    } else {
+      inputs.forEach(i => i.closest(".option-item").classList.remove("disabled"));
+    }
+    if (q.max) {
+      const count = inputs.filter(i => i.checked).length;
+      inputs.forEach(i => {
+        if (!i.checked) i.closest(".option-item").classList.toggle("disabled", count >= q.max);
+      });
+    }
+  }
+  inputs.forEach(i => i.closest(".option-item").classList.toggle("checked", i.checked));
+  const otherBox = card.querySelector(".other-input");
+  if (otherBox) {
+    const otherChecked = inputs.some(i => i.dataset.other && i.checked);
+    otherBox.classList.toggle("show", otherChecked);
+    if (!otherChecked) otherBox.value = "";
+  }
+  clearError(card);
+  updateProgress();
+}
+
+function clearError(card) {
+  card.classList.remove("has-error");
+}
+
+function answerOf(q) {
+  const card = document.querySelector('[data-qid="' + q.id + '"]');
+  if (q.type === "radio" || q.type === "checkbox") {
+    const vals = [...card.querySelectorAll('.options-grid input:checked')].map(i => i.value);
+    const otherBox = card.querySelector(".other-input");
+    const otherChecked = [...card.querySelectorAll('.options-grid input')].some(i => i.dataset.other && i.checked);
+    const otherText = otherBox ? otherBox.value.trim() : "";
+    return { card, vals, otherChecked, otherText };
+  }
+  if (q.type === "money") {
+    const amount = card.querySelector('input[type="number"]').value.trim();
+    const cur = card.querySelector('.money-row input:checked');
+    const none = card.querySelector('input[name="' + q.id + '_none"]').checked;
+    return { card, amount, currency: cur ? cur.value : "", none };
+  }
+  const field = card.querySelector("input, textarea");
+  return { card, text: field.value.trim() };
+}
+
+function errorFor(q, a) {
+  if (q.type === "radio" || q.type === "checkbox") {
+    if (q.req && a.vals.length === 0) return q.max ? UI.errMax[lang] : UI.errReq[lang];
+    if (q.max && a.vals.length > q.max) return UI.errMax[lang];
+    if (a.otherChecked && !a.otherText) return UI.errOther[lang];
+    return null;
+  }
+  if (q.type === "money") {
+    if (a.none) return null;
+    const ok = a.amount !== "" && Number(a.amount) >= 0 && a.currency;
+    return q.req && !ok ? UI.errMoney[lang] : null;
+  }
+  return q.req && !a.text ? UI.errReq[lang] : null;
+}
+
+function updateProgress() {
+  const req = QUESTIONS.filter(q => q.req);
+  const done = req.filter(q => !errorFor(q, answerOf(q))).length;
+  document.getElementById("progressBar").style.width = Math.round(done / req.length * 100) + "%";
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-ui]").forEach(n => { n.textContent = UI[n.dataset.ui][lang]; });
+  textRefs.forEach(([node, getter]) => {
+    if (node.dataset.placeholderBind) node.placeholder = getter();
+    else node.textContent = getter();
+  });
+  document.querySelectorAll("#langSwitch button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  document.querySelectorAll(".question-card.has-error").forEach(card => {
+    const q = QUESTIONS.find(x => x.id === card.dataset.qid);
+    card.querySelector(".error-msg").textContent = errorFor(q, answerOf(q)) || "";
+  });
+}
+
+function sourceParam() {
+  const p = new URLSearchParams(location.search);
+  return (p.get("src") || "directo").slice(0, 40);
+}
+
+async function onSubmit(e) {
+  e.preventDefault();
+  const banner = document.getElementById("statusBanner");
+  banner.style.display = "none";
+  let firstBad = null;
+  const payload = {
+    access_key: WEB3FORMS_KEY,
+    subject: "Nueva respuesta: Jewelry & Consumer Research",
+    from_name: "Jewelry Research Form",
+    botcheck: document.querySelector(".botcheck").checked
+  };
+  QUESTIONS.forEach(q => {
+    const a = answerOf(q);
+    const err = errorFor(q, a);
+    a.card.classList.toggle("has-error", !!err);
+    a.card.querySelector(".error-msg").textContent = err || "";
+    if (err && !firstBad) firstBad = a.card;
+    if (q.type === "radio" || q.type === "checkbox") {
+      payload[q.id] = a.vals.map(v => (a.otherChecked && (v === "Otro" || v === "Otros") && a.otherText) ? v + ": " + a.otherText : v).join(", ");
+    } else if (q.type === "money") {
+      payload[q.id + "_monto"] = a.none ? "" : a.amount;
+      payload[q.id + "_moneda"] = a.none ? q.none[0] : a.currency;
+    } else {
+      payload[q.id] = a.text;
+    }
+  });
+  if (firstBad) {
+    banner.textContent = UI.banner[lang];
+    banner.style.display = "block";
+    firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  payload["00_Idioma"] = lang;
+  payload["00_Fuente"] = sourceParam();
+  payload["00_Dispositivo"] = window.innerWidth < 768 ? "Celular" : "Computadora";
+  payload["00_Duracion_seg"] = startedAt ? Math.round((Date.now() - startedAt) / 1000) : "";
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = UI.sending[lang];
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || "fail");
+    document.getElementById("surveyWrap").style.display = "none";
+    document.getElementById("thankYouScreen").style.display = "block";
+    document.getElementById("progressBar").style.width = "100%";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    banner.textContent = UI.sendFail[lang];
+    banner.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = UI.submit[lang];
+  }
+}
+
+function onShare() {
+  const url = location.origin + location.pathname + "?src=referido";
+  const btn = document.getElementById("shareBtn");
+  const done = () => { btn.textContent = UI.copied[lang]; };
+  if (navigator.share) {
+    navigator.share({ url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(done).catch(() => {});
+  }
+}
+
+lang = pickLang();
+buildQuestions();
+applyLang();
+updateProgress();
+document.getElementById("researchForm").addEventListener("submit", onSubmit);
+document.getElementById("shareBtn").addEventListener("click", onShare);
+document.getElementById("langSwitch").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  lang = b.dataset.lang;
+  applyLang();
+});
+document.getElementById("questions").addEventListener("input", () => { startedAt = startedAt || Date.now(); });
+</script>
+</body>
+</html>
